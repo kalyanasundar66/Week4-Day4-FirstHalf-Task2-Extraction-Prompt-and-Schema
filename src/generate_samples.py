@@ -1,6 +1,6 @@
 """Generate eight fictional resume fixtures (four TXT and four PDF)."""
 from pathlib import Path
-import fitz
+import pymupdf as fitz
 from src.config import RESUMES_DIR
 
 SAMPLES = [
