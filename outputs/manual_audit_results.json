@@ -1,0 +1,13 @@
+{
+  "resumes_manually_checked": [
+    "resume_01.txt",
+    "resume_02.pdf",
+    "resume_03.txt"
+  ],
+  "core_fields_checked": 18,
+  "error_count": 0,
+  "error_rate_percent": 0.0,
+  "errors": [],
+  "bonus_skill_evidence_rows": 2,
+  "note": "Core-field count excludes bonus skill_evidence rows."
+}

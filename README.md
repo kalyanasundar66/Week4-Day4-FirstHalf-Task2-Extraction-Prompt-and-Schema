@@ -2,7 +2,7 @@
 
 A resume information extraction project using **Google Gemini, JSON Schema, structured output, and manual verification**.
 
-The objective is to extract structured candidate information from PDF and TXT resumes using a carefully designed system prompt and a predefined JSON schema. The project also validates the generated JSON and measures extraction errors through manual verification.
+The objective is to extract structured candidate information from PDF and TXT resumes using a carefully designed system prompt and a predefined JSON schema. The project also validates generated JSON and measures extraction errors through manual verification.
 
 ## 1. Project Objectives
 
@@ -11,7 +11,7 @@ The objective is to extract structured candidate information from PDF and TXT re
 - Prevent the model from inventing or assuming information.
 - Use `null` when scalar information is missing and empty arrays when list information is missing.
 - Process eight synthetic resumes using Gemini JSON structured output at temperature 0.
-- Validate the generated output against the JSON Schema.
+- Validate generated output against the JSON Schema.
 - Manually verify three resumes and calculate the extraction error count.
 - Version and commit the extraction prompt.
 - Implement the bonus challenge: evidence quotes supporting extracted skills.
@@ -23,6 +23,7 @@ The objective is to extract structured candidate information from PDF and TXT re
 | Python | Main programming language |
 | Google Gemini API | Resume information extraction |
 | google-genai | Gemini API integration |
+| Gemini 3.5 Flash Lite | Language model used |
 | JSON Schema | Structured output definition and validation |
 | jsonschema | Local JSON Schema validation |
 | PyMuPDF | PDF text extraction |
@@ -104,6 +105,7 @@ Each item contains:
 - `evidence`: A supporting quotation copied from the resume, or null if direct evidence is unavailable.
 
 The schema uses:
+
 - `null` for missing scalar values.
 - `[]` for missing list values.
 - `additionalProperties: false` to prevent unexpected fields.
@@ -116,10 +118,13 @@ File: `prompts/system_prompt_v1.txt`
 The system prompt contains four main sections.
 
 ### Role
+
 Act as a careful resume information extraction assistant. Extract facts without ranking candidates or making hiring decisions.
 
 ### Task
+
 Extract:
+
 - Candidate name
 - Skills
 - Years of experience
@@ -129,9 +134,11 @@ Extract:
 - Skill evidence
 
 ### Output Format
+
 Return exactly one valid JSON object matching the API-provided JSON Schema. Do not include Markdown fences or explanatory text.
 
 ### Constraints
+
 - Never invent, assume, embellish, or infer unsupported facts.
 - Use null for missing scalar values.
 - Use empty arrays for missing list values.
@@ -148,12 +155,17 @@ Return exactly one valid JSON object matching the API-provided JSON Schema. Do n
 The extraction pipeline uses the Google Gemini API with structured JSON output.
 
 Configuration:
-- Output MIME type: `application/json`
-- Temperature: `0`
-- Response schema: `schemas/resume_schema.json`
-- System instruction: `prompts/system_prompt_v1.txt`
+
+| Setting | Value |
+|---|---|
+| Model | `gemini-3.5-flash-lite` |
+| Output MIME type | `application/json` |
+| Temperature | `0` |
+| Response schema | `schemas/resume_schema.json` |
+| System instruction | `prompts/system_prompt_v1.txt` |
 
 The implementation uses:
+
 - `response_mime_type="application/json"`
 - `response_json_schema`
 - Local JSON parsing
@@ -226,6 +238,8 @@ python -m src.audit_three
 
 Compare the model output with the original resumes, complete the generated audit worksheet, and rerun the audit command to calculate the error count.
 
+The audit script validates the six required core fields for each of the three manually reviewed resumes. Bonus `skill_evidence` rows are counted separately.
+
 ## 9. Extraction Results
 
 All eight resumes were processed successfully using Gemini structured JSON output at temperature 0.
@@ -271,35 +285,47 @@ Three resumes were manually compared against their corresponding extraction resu
 - `resume_02.pdf`
 - `resume_03.txt`
 
-The reviewer checked individual extraction fields against the source resume content and recorded the results in:
+Six required core fields were checked for each resume:
 
-`outputs/manual_audit_template.csv`
+1. `candidate_name`
+2. `skills`
+3. `years_of_experience`
+4. `education`
+5. `strengths`
+6. `gaps`
 
 ### Manual audit results
 
 | Metric | Result |
 |---|---:|
 | Distinct resumes manually checked | 3 |
-| Individual fields checked | 16 |
+| Core fields checked | 18 |
 | Extraction errors identified | 0 |
+| Observed error rate | 0.0% |
+| Bonus `skill_evidence` rows recorded | 2 |
 
 **Observed manual error count: 0**
 
-The observed error rate for the checked fields is:
+### Error rate calculation
 
 ```text
-Error rate = (Error count / Fields checked) × 100
+Error rate = (Error count / Core fields checked) × 100
 
-           = (0 / 16) × 100
+           = (0 / 18) × 100
 
            = 0%
 ```
 
-This result applies only to the 16 manually checked fields across the three reviewed resumes. It does not establish zero errors across every field in all eight resumes.
+All 18 manually checked core fields matched the source resumes.
+
+The corrected audit script excludes bonus `skill_evidence` rows from the core-field count and validates that all six required fields are reviewed for each of the three resumes.
+
+This result applies only to the 18 manually checked fields. It does not establish zero errors across every field in all eight resumes.
 
 The audit results are saved in:
 
-`outputs/manual_audit_results.json`
+- `outputs/manual_audit_template.csv`
+- `outputs/manual_audit_results.json`
 
 ## 11. Bonus Challenge: Skill Evidence
 
@@ -357,13 +383,18 @@ The prompt and schema are maintained as separate files so they can be reviewed a
 - Manual verification is necessary because valid JSON does not guarantee factual correctness.
 - Evidence quotations improve traceability between extracted skills and source documents.
 - Retry handling helps manage temporary API availability errors.
+- Separating required audit fields from bonus checks makes evaluation results clearer.
 
 ## 15. Conclusion
 
 The Extraction Prompt and Schema project successfully processed eight synthetic resumes using Gemini structured JSON output at temperature 0.
 
-The extraction results were saved in JSONL and CSV formats and validated against the designed JSON Schema. Three resumes were manually reviewed, covering 16 individual fields, with zero extraction errors identified in that sample.
+The extraction results were saved in JSONL and CSV formats and validated against the designed JSON Schema.
 
-The project also implements the bonus skill evidence field, providing supporting quotations for extracted skills.
+Three resumes were manually reviewed, covering all six required core fields per resume. A total of 18 core fields were checked, with zero extraction errors identified in the manually reviewed sample.
 
-**Final reported results: 8/8 successful extractions, 3 resumes manually reviewed, 16 fields checked, and 0 observed errors.**
+The corrected audit script also validates the completeness of the required fields and reports bonus skill evidence checks separately.
+
+The project implements the bonus `skill_evidence` field, providing supporting quotations for extracted skills and improving extraction traceability.
+
+**Final reported results: 8/8 successful extractions, 3 resumes manually reviewed, 18 core fields checked, 0 observed errors, and a 0% observed error rate.**
