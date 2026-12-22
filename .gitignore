@@ -1,9 +1,13 @@
+
+# Python virtual environment
 .venv/
+
+# Python cache
 __pycache__/
 *.py[cod]
+
+# Environment secrets
 .env
-outputs/*.jsonl
-outputs/*.csv
-outputs/*.json
-!outputs/.gitkeep
+
+# OS files
 .DS_Store

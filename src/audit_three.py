@@ -1,55 +1,110 @@
+
 """Create and evaluate a three-resume manual verification worksheet."""
 import csv
 import json
-from pathlib import Path
 from src.config import OUTPUT_DIR
 
-FIELDS = [
-    "file", "field_checked", "expected_value_or_fact", "model_value",
-    "error_yes_no", "error_type", "reviewer_note"
+CORE_FIELDS = [
+    "candidate_name",
+    "skills",
+    "years_of_experience",
+    "education",
+    "strengths",
+    "gaps",
 ]
 
 def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     results_path = OUTPUT_DIR / "extractions.jsonl"
+
     if not results_path.exists():
         raise SystemExit("Run python -m src.run_extraction first.")
-    records = [json.loads(line) for line in results_path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    first_three = records[:3]
-    template = OUTPUT_DIR / "manual_audit_template.csv"
-    if not template.exists():
-        with template.open("w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=FIELDS)
-            writer.writeheader()
-            for record in first_three:
-                writer.writerow({
-                    "file": record["file"], "field_checked": "", "expected_value_or_fact": "",
-                    "model_value": "", "error_yes_no": "", "error_type": "", "reviewer_note": ""
-                })
-        print(f"Created {template}. Compare model output to each source resume and add one row per checked field.")
-        print("Use error_yes_no=Yes only when an actual extraction error is found.")
-        return
 
-    rows = list(csv.DictReader(template.open(encoding="utf-8-sig", newline="")))
-    if not rows or any(not row.get("field_checked", "").strip() for row in rows):
-        print(f"Worksheet exists but is not completed: {template}")
-        print("Fill field_checked and error_yes_no for every audited field, then rerun.")
-        return
-    audited_files = {row.get("file", "") for row in rows}
-    if len(audited_files) < 3:
-        print("Audit at least three distinct resumes before calculating the final error count.")
-        return
-    errors = [row for row in rows if row.get("error_yes_no", "").strip().lower() in {"yes", "y", "true", "1"}]
+    records = [
+        json.loads(line)
+        for line in results_path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+
+    template = OUTPUT_DIR / "manual_audit_template.csv"
+
+    if not template.exists():
+        raise SystemExit("Manual audit template not found.")
+
+    with template.open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+
+    core_rows = [
+        row for row in rows
+        if row.get("field_checked", "").strip() in CORE_FIELDS
+    ]
+
+    audited_files = {row.get("file", "").strip() for row in core_rows}
+
+    if len(audited_files) != 3:
+        raise SystemExit(
+            f"Expected 3 audited resumes, found {len(audited_files)}."
+        )
+
+    problems = []
+
+    for filename in audited_files:
+        file_rows = [
+            row for row in core_rows
+            if row.get("file", "").strip() == filename
+        ]
+        checked_fields = [
+            row.get("field_checked", "").strip()
+            for row in file_rows
+        ]
+
+        if len(checked_fields) != 6 or set(checked_fields) != set(CORE_FIELDS):
+            problems.append(
+                f"{filename}: expected exactly the six core fields."
+            )
+
+        if len(checked_fields) != len(set(checked_fields)):
+            problems.append(f"{filename}: duplicate audit field.")
+
+    for row in core_rows:
+        if row.get("error_yes_no", "").strip().lower() not in {"yes", "no"}:
+            problems.append(
+                f"{row.get('file')} / {row.get('field_checked')}: "
+                "error_yes_no must be Yes or No."
+            )
+
+    if problems:
+        raise SystemExit(
+            "Audit worksheet needs correction:\n- " + "\n- ".join(problems)
+        )
+
+    errors = [
+        row for row in core_rows
+        if row["error_yes_no"].strip().lower() == "yes"
+    ]
+
     report = {
         "resumes_manually_checked": sorted(audited_files),
-        "fields_checked": len(rows),
+        "core_fields_checked": len(core_rows),
         "error_count": len(errors),
+        "error_rate_percent": round(
+            len(errors) / len(core_rows) * 100, 2
+        ),
         "errors": errors,
-        "note": "Count is based on the manually completed worksheet."
+        "bonus_skill_evidence_rows": sum(
+            1 for row in rows
+            if row.get("field_checked", "").strip() == "skill_evidence"
+        ),
+        "note": "Core-field count excludes bonus skill_evidence rows."
     }
-    out = OUTPUT_DIR / "manual_audit_results.json"
-    out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    output = OUTPUT_DIR / "manual_audit_results.json"
+    output.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False),
+        encoding="utf-8"
+    )
     print(json.dumps(report, indent=2, ensure_ascii=False))
+
 
 if __name__ == "__main__":
     main()

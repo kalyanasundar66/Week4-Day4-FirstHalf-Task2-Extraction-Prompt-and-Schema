@@ -1,0 +1,9 @@
+file,characters,input_tokens_estimate,api_total_tokens,status,error
+resume_01.txt,323,77,805,success,
+resume_02.pdf,331,75,870,success,
+resume_03.txt,303,63,747,success,
+resume_04.pdf,201,48,745,success,
+resume_05.txt,305,64,801,success,
+resume_06.pdf,236,57,743,success,
+resume_07.txt,253,53,751,success,
+resume_08.pdf,322,78,862,success,

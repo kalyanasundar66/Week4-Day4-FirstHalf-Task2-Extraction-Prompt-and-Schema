@@ -1,7 +1,7 @@
 """Read and clean PDF/TXT resumes."""
 from pathlib import Path
 import re
-import fitz  # PyMuPDF
+import pymupdf as fitz
 
 def clean_resume_text(text: str) -> str:
     if not text or not text.strip():

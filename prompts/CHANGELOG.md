@@ -4,3 +4,4 @@
 - Initial role/task/output/constraints prompt.
 - Includes evidence quotes for skills.
 - Uses null for missing scalar facts and empty arrays for missing lists.
+- Prompt is paired with Gemini API structured JSON output; the schema is supplied separately through response_json_schema.

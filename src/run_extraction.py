@@ -1,63 +1,146 @@
-"""Run extraction over all supported sample resume files."""
+
+"""Run extraction over resumes, skipping previously successful files."""
+
 import csv
 import json
+import time
 from datetime import datetime, timezone
+
 from src.config import RESUMES_DIR, OUTPUT_DIR, MODEL
 from src.resume_reader import read_resume
 from src.token_counter import count_tokens
 from src.extractor import extract_resume
 
+
 def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    files = sorted([*RESUMES_DIR.glob("*.pdf"), *RESUMES_DIR.glob("*.txt")])
-    if not files:
-        raise SystemExit("No PDF/TXT resumes found. Run: python -m src.generate_samples")
 
-    records, summary_rows = [], []
+    jsonl_path = OUTPUT_DIR / "extractions.jsonl"
+    summary_path = OUTPUT_DIR / "summary.csv"
+
+    files = sorted([
+        *RESUMES_DIR.glob("*.pdf"),
+        *RESUMES_DIR.glob("*.txt")
+    ])
+
+    if not files:
+        raise SystemExit("No PDF/TXT resumes found.")
+
+    # Preserve previously successful extractions.
+    previous = {}
+
+    if jsonl_path.exists():
+        for line in jsonl_path.read_text(
+            encoding="utf-8"
+        ).splitlines():
+            if line.strip():
+                item = json.loads(line)
+                previous[item["file"]] = item
+
+    records = []
+
     for path in files:
+
+        # Skip resumes that were already successfully processed.
+        if (
+            path.name in previous
+            and previous[path.name]["status"] == "success"
+        ):
+            print(f"Skipping successful: {path.name}")
+            records.append(previous[path.name])
+            continue
+
         print(f"Processing {path.name} ...")
+
         text, read_error = read_resume(path)
-        prompt_tokens = count_tokens(text, MODEL)
-        if read_error:
-            result, error, api_tokens = {}, read_error, None
-        else:
-            try:
-                result, error, api_tokens = extract_resume(text)
-            except Exception as exc:
-                result, error, api_tokens = {}, f"Extraction failed: {exc}", None
+        input_tokens = count_tokens(text, MODEL)
+
+        result = {}
+        error = read_error
+        api_tokens = None
+
+        if not error:
+            for attempt in range(3):
+                try:
+                    result, error, api_tokens = extract_resume(text)
+                    break
+
+                except Exception as exc:
+                    error = str(exc)
+
+                    if attempt < 2:
+                        wait = 10 * (2 ** attempt)
+                        print(f"Retrying in {wait} seconds...")
+                        time.sleep(wait)
 
         record = {
             "file": path.name,
             "characters": len(text),
-            "input_tokens_estimate": prompt_tokens,
+            "input_tokens_estimate": input_tokens,
             "api_total_tokens": api_tokens,
             "status": "success" if error is None else "error",
             "error": error,
             "extraction": result,
-            "run_timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "run_timestamp_utc": datetime.now(
+                timezone.utc
+            ).isoformat()
         }
-        records.append(record)
-        summary_rows.append({
-            "file": path.name,
-            "characters": len(text),
-            "input_tokens_estimate": prompt_tokens,
-            "api_total_tokens": api_tokens if api_tokens is not None else "",
-            "status": record["status"],
-            "error": error or "",
-        })
-        print(f"  chars={len(text)} input_tokens~{prompt_tokens} status={record['status']}")
-        if error:
-            print(f"  ERROR: {error}")
 
-    jsonl_path = OUTPUT_DIR / "extractions.jsonl"
+        records.append(record)
+
+        print(f"Status: {record['status']}")
+
+        if error:
+            print("ERROR:", error)
+
+        # Save after every resume to prevent losing progress.
+        with jsonl_path.open("w", encoding="utf-8") as f:
+            for item in records:
+                f.write(
+                    json.dumps(item, ensure_ascii=False) + "\n"
+                )
+
+    # Final save: include every successful and failed record,
+    # including previously successful files that were skipped.
     with jsonl_path.open("w", encoding="utf-8") as f:
         for item in records:
-            f.write(json.dumps(item, ensure_ascii=False) + "\n")
-    with (OUTPUT_DIR / "summary.csv").open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()))
+            f.write(
+                json.dumps(item, ensure_ascii=False) + "\n"
+            )
+
+    # Save summary.
+    with summary_path.open(
+        "w", newline="", encoding="utf-8"
+    ) as f:
+
+        fields = [
+            "file",
+            "characters",
+            "input_tokens_estimate",
+            "api_total_tokens",
+            "status",
+            "error"
+        ]
+
+        writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
-        writer.writerows(summary_rows)
-    print(f"\nCompleted {len(records)} resumes. Results: {jsonl_path}")
+
+        for item in records:
+            writer.writerow({
+                key: item.get(key, "")
+                for key in fields
+            })
+
+    successful = sum(
+        item["status"] == "success" for item in records
+    )
+
+    print("\nExtraction Summary")
+    print("==================")
+    print(f"Total resumes: {len(records)}")
+    print(f"Successful: {successful}")
+    print(f"Failed: {len(records) - successful}")
+
 
 if __name__ == "__main__":
     main()
