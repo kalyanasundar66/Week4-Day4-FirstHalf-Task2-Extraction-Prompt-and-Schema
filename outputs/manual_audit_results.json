@@ -5,9 +5,28 @@
     "resume_03.txt"
   ],
   "core_fields_checked": 18,
-  "error_count": 0,
-  "error_rate_percent": 0.0,
-  "errors": [],
-  "bonus_skill_evidence_rows": 2,
+  "error_count": 2,
+  "error_rate_percent": 11.11,
+  "errors": [
+    {
+      "file": "resume_02.pdf",
+      "field_checked": "gaps",
+      "expected_value_or_fact": "Prior employment history before 2021 and specific project metrics are not provided.",
+      "model_value": "Prior employment history before 2021 is not provided; specific metrics or project outcomes are not detailed.",
+      "error_yes_no": "Yes",
+      "error_type": "Unsupported gap",
+      "reviewer_note": "The resume states graduation in 2020 and employment beginning in 2021. There is no evidence that earlier employment history is missing, so this part of the extracted gap is unsupported. The separate note about missing specific project metrics is supported."
+    },
+    {
+      "file": "resume_01.txt",
+      "field_checked": "gaps",
+      "expected_value_or_fact": "No contact details are present in the source resume.",
+      "model_value": "No contact details provided",
+      "error_yes_no": "Yes",
+      "error_type": "Unsupported gap",
+      "reviewer_note": "Contact details are not a requested extraction field. The prompt says not to include unnecessary personal contact information, so their absence should not be reported as a resume gap."
+    }
+  ],
+  "bonus_skill_evidence_rows": 0,
   "note": "Core-field count excludes bonus skill_evidence rows."
 }

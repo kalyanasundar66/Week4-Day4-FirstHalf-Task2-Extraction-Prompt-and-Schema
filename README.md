@@ -253,7 +253,7 @@ All eight resumes were processed successfully using Gemini structured JSON outpu
 | Failed extractions | 0 |
 | Success rate | 100% |
 | Total estimated input tokens | 515 |
-| Total API tokens reported | 6,326 |
+| Total API tokens reported | 6,324 |
 
 ### Per-resume token results
 
@@ -266,8 +266,8 @@ All eight resumes were processed successfully using Gemini structured JSON outpu
 | resume_05.txt | 64 | 801 |
 | resume_06.pdf | 57 | 743 |
 | resume_07.txt | 53 | 751 |
-| resume_08.pdf | 78 | 864 |
-| **Total** | **515** | **6,326** |
+| resume_08.pdf | 78 | 862 |
+| **Total** | **515** | **6,324** |
 
 API token totals are the usage values reported by Gemini for the individual extraction calls. Input token estimates are calculated locally and are not directly equivalent to API total tokens.
 
@@ -300,27 +300,32 @@ Six required core fields were checked for each resume:
 |---|---:|
 | Distinct resumes manually checked | 3 |
 | Core fields checked | 18 |
-| Extraction errors identified | 0 |
-| Observed error rate | 0.0% |
-| Bonus `skill_evidence` rows recorded | 2 |
+| Extraction errors identified | 2 |
+| Observed error rate | 11.11% |
+| Bonus `skill_evidence` audit rows | 0 |
 
-**Observed manual error count: 0**
+**Observed manual error count: 2**
+
+### Identified errors
+
+| Resume | Field | Error type | Reviewer finding |
+|---|---|---|---|
+| `resume_01.txt` | `gaps` | Unsupported gap | Contact details are not a requested extraction field, and the prompt says not to include unnecessary personal contact information. Their absence should not be reported as a gap. |
+| `resume_02.pdf` | `gaps` | Unsupported gap | The resume states graduation in 2020 and employment beginning in 2021. There is no evidence that earlier employment history is missing. The separate note about missing project metrics is supported. |
 
 ### Error rate calculation
 
 ```text
 Error rate = (Error count / Core fields checked) × 100
 
-           = (0 / 18) × 100
+           = (2 / 18) × 100
 
-           = 0%
+           = 11.11%
 ```
 
-All 18 manually checked core fields matched the source resumes.
+The audit checked all six required core fields for each of the three selected resumes. The two unsupported gap statements were marked as extraction errors. No bonus `skill_evidence` rows were included in the manual audit worksheet; they are excluded from the 18 core-field checks.
 
-The corrected audit script excludes bonus `skill_evidence` rows from the core-field count and validates that all six required fields are reviewed for each of the three resumes.
-
-This result applies only to the 18 manually checked fields. It does not establish zero errors across every field in all eight resumes.
+This result applies only to the 18 manually checked fields. It does not establish the error rate across every field in all eight resumes.
 
 The audit results are saved in:
 
@@ -345,6 +350,8 @@ The evidence field links extracted skills to supporting resume text.
 This improves traceability and helps a reviewer check whether a skill was actually mentioned in the original resume.
 
 The extractor also checks that every extracted skill has a corresponding `skill_evidence` entry.
+
+The bonus field is implemented in the schema, prompt, and extraction pipeline. No `skill_evidence` rows were included in the final manual audit worksheet; the reported bonus audit-row count is therefore 0.
 
 ## 12. Prompt Versioning
 
@@ -391,10 +398,10 @@ The Extraction Prompt and Schema project successfully processed eight synthetic 
 
 The extraction results were saved in JSONL and CSV formats and validated against the designed JSON Schema.
 
-Three resumes were manually reviewed, covering all six required core fields per resume. A total of 18 core fields were checked, with zero extraction errors identified in the manually reviewed sample.
+Three resumes were manually reviewed, covering all six required core fields per resume. A total of 18 core fields were checked, and two unsupported gap statements were identified as extraction errors, resulting in an observed error rate of 11.11%.
 
-The corrected audit script also validates the completeness of the required fields and reports bonus skill evidence checks separately.
+The corrected audit script validates the completeness of the required fields and reports bonus skill evidence audit rows separately. The final worksheet contains zero bonus audit rows.
 
 The project implements the bonus `skill_evidence` field, providing supporting quotations for extracted skills and improving extraction traceability.
 
-**Final reported results: 8/8 successful extractions, 3 resumes manually reviewed, 18 core fields checked, 0 observed errors, and a 0% observed error rate.**
+**Final reported results: 8/8 successful extractions, 3 resumes manually reviewed, 18 core fields checked, 2 observed errors, and an 11.11% observed error rate.**

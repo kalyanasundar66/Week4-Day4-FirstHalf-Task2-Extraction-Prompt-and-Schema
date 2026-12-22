@@ -1,5 +1,6 @@
 
 """Run extraction over resumes, skipping previously successful files."""
+
 import csv
 import json
 import time
@@ -27,6 +28,7 @@ def main():
 
     # Preserve previously successful extractions.
     previous = {}
+
     if jsonl_path.exists():
         for line in jsonl_path.read_text(
             encoding="utf-8"
@@ -38,6 +40,8 @@ def main():
     records = []
 
     for path in files:
+
+        # Skip resumes that were already successfully processed.
         if (
             path.name in previous
             and previous[path.name]["status"] == "success"
@@ -60,8 +64,10 @@ def main():
                 try:
                     result, error, api_tokens = extract_resume(text)
                     break
+
                 except Exception as exc:
                     error = str(exc)
+
                     if attempt < 2:
                         wait = 10 * (2 ** attempt)
                         print(f"Retrying in {wait} seconds...")
@@ -94,14 +100,28 @@ def main():
                     json.dumps(item, ensure_ascii=False) + "\n"
                 )
 
+    # Final save: include every successful and failed record,
+    # including previously successful files that were skipped.
+    with jsonl_path.open("w", encoding="utf-8") as f:
+        for item in records:
+            f.write(
+                json.dumps(item, ensure_ascii=False) + "\n"
+            )
+
     # Save summary.
     with summary_path.open(
         "w", newline="", encoding="utf-8"
     ) as f:
+
         fields = [
-            "file", "characters", "input_tokens_estimate",
-            "api_total_tokens", "status", "error"
+            "file",
+            "characters",
+            "input_tokens_estimate",
+            "api_total_tokens",
+            "status",
+            "error"
         ]
+
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
 

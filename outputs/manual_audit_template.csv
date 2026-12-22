@@ -1,21 +1,19 @@
-﻿"file","field_checked","expected_value_or_fact","model_value","error_yes_no","error_type","reviewer_note"
-"resume_01.txt","candidate_name","Maya Shah","MAYA SHAH","No","N/A","Name correctly extracted; capitalization difference is not an error."
-"resume_01.txt","skills","Python, SQL, Power BI, Excel, pandas","Python, SQL, Power BI, Excel, pandas","No","N/A","All five skills match the source resume."
-"resume_02.pdf","candidate_name","ARJUN MENON","ARJUN MENON","No","N/A","Name matches the source PDF."
-"resume_02.pdf","skills","Python, Java, FastAPI, PostgreSQL, Docker, AWS","Python, Java, FastAPI, PostgreSQL, Docker, AWS","No","N/A","All six skills match the source PDF."
-"resume_02.pdf","years_of_experience","5 years","5","No","N/A","Source explicitly states 5 years of experience."
-"resume_02.pdf","education","B.Tech Computer Science, Lakeside Institute of Technology, 2020","B.Tech Computer Science, Lakeside Institute of Technology, 2020","No","N/A","Qualification, institution, and year match."
-"resume_02.pdf","strengths","5 years developing backend services; designed REST APIs and maintained deployment pipelines.","5 years of experience developing backend services; designed REST APIs and maintained deployment pipelines.","No","N/A","Both strengths are supported by the summary and experience section."
-"resume_02.pdf","gaps","Prior employment history before 2021 and specific project metrics are not provided.","Prior employment history before 2021 is not provided; specific metrics or project outcomes are not detailed.","No","N/A","Both identified gaps are supported by the source PDF."
-"resume_02.pdf","skill_evidence","","","","",""
-"resume_03.txt","candidate_name","PRIYA NAIR","PRIYA NAIR","No","N/A","Name matches the original resume."
-"resume_03.txt","skills","Applicant tracking systems, Excel, interview scheduling, onboarding documentation","Applicant tracking systems, Excel, interview scheduling, onboarding documentation","No","N/A","All four skills match the source resume."
-"resume_03.txt","years_of_experience","2 years","2","No","N/A","Source explicitly states 2 years of experience."
-"resume_03.txt","education","MBA Human Resources, South Valley Business School, 2023; B.Com, South Valley College, 2021","MBA Human Resources, South Valley Business School, 2023; B.Com, South Valley College, 2021","No","N/A","Both qualifications, institutions, and years match."
-"resume_03.txt","strengths","2 years in recruitment coordination and employee onboarding.","2 years in recruitment coordination and employee onboarding.","No","N/A","Strength statement matches the experience section."
-"resume_03.txt","gaps","Employment history details, company names, and employment dates are not provided.","Employment history details beyond total years of experience are not provided; specific company names and employment dates are not provided.","No","N/A","Both gaps are supported by the absence of employment-history details."
-"resume_03.txt","skill_evidence","","","","",""
-"resume_01.txt","years_of_experience","3 years","3","No","N/A","Professional summary explicitly states 3 years of experience."
-"resume_01.txt","education","B.Sc. Statistics, City University, 2021","B.Sc. Statistics, City University, 2021","No","N/A","Qualification, institution, and year match the source."
-"resume_01.txt","strengths","3 years building dashboards and reporting workflows; built weekly sales dashboards and automated SQL reports.","Experience building dashboards and reporting workflows; built weekly sales dashboards and automated SQL reports.","No","N/A","Both extracted statements are supported by the source resume."
-"resume_01.txt","gaps","No contact details are present in the source resume.","No contact details provided","No","N/A","No phone number or email address appears in the source resume."
+﻿file,field_checked,expected_value_or_fact,model_value,error_yes_no,error_type,reviewer_note
+resume_01.txt,candidate_name,Maya Shah,MAYA SHAH,No,,Name correctly extracted; capitalization difference is not an error.
+resume_01.txt,skills,"Python, SQL, Power BI, Excel, pandas","Python, SQL, Power BI, Excel, pandas",No,,All five skills match the source resume.
+resume_02.pdf,candidate_name,ARJUN MENON,ARJUN MENON,No,,Name matches the source PDF.
+resume_02.pdf,skills,"Python, Java, FastAPI, PostgreSQL, Docker, AWS","Python, Java, FastAPI, PostgreSQL, Docker, AWS",No,,All six skills match the source PDF.
+resume_02.pdf,years_of_experience,5 years,5,No,,Source explicitly states 5 years of experience.
+resume_02.pdf,education,"B.Tech Computer Science, Lakeside Institute of Technology, 2020","B.Tech Computer Science, Lakeside Institute of Technology, 2020",No,,"Qualification, institution, and year match."
+resume_02.pdf,strengths,5 years developing backend services; designed REST APIs and maintained deployment pipelines.,5 years of experience developing backend services; designed REST APIs and maintained deployment pipelines.,No,,Both strengths are supported by the summary and experience section.
+resume_02.pdf,gaps,Prior employment history before 2021 and specific project metrics are not provided.,Prior employment history before 2021 is not provided; specific metrics or project outcomes are not detailed.,Yes,Unsupported gap,"The resume states graduation in 2020 and employment beginning in 2021. There is no evidence that earlier employment history is missing, so this part of the extracted gap is unsupported. The separate note about missing specific project metrics is supported."
+resume_03.txt,candidate_name,PRIYA NAIR,PRIYA NAIR,No,,Name matches the original resume.
+resume_03.txt,skills,"Applicant tracking systems, Excel, interview scheduling, onboarding documentation","Applicant tracking systems, Excel, interview scheduling, onboarding documentation",No,,All four skills match the source resume.
+resume_03.txt,years_of_experience,2 years,2,No,,Source explicitly states 2 years of experience.
+resume_03.txt,education,"MBA Human Resources, South Valley Business School, 2023; B.Com, South Valley College, 2021","MBA Human Resources, South Valley Business School, 2023; B.Com, South Valley College, 2021",No,,"Both qualifications, institutions, and years match."
+resume_03.txt,strengths,2 years in recruitment coordination and employee onboarding.,2 years in recruitment coordination and employee onboarding.,No,,Strength statement matches the experience section.
+resume_03.txt,gaps,"Employment history details, company names, and employment dates are not provided.",Employment history details beyond total years of experience are not provided; specific company names and employment dates are not provided.,No,,Both gaps are supported by the absence of employment-history details.
+resume_01.txt,years_of_experience,3 years,3,No,,Professional summary explicitly states 3 years of experience.
+resume_01.txt,education,"B.Sc. Statistics, City University, 2021","B.Sc. Statistics, City University, 2021",No,,"Qualification, institution, and year match the source."
+resume_01.txt,strengths,3 years building dashboards and reporting workflows; built weekly sales dashboards and automated SQL reports.,Experience building dashboards and reporting workflows; built weekly sales dashboards and automated SQL reports.,No,,Both extracted statements are supported by the source resume.
+resume_01.txt,gaps,No contact details are present in the source resume.,No contact details provided,Yes,Unsupported gap,"Contact details are not a requested extraction field. The prompt says not to include unnecessary personal contact information, so their absence should not be reported as a resume gap."
