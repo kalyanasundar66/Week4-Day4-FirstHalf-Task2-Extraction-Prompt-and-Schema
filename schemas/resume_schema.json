@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ResumeExtraction",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "candidate_name",
+    "skills",
+    "years_of_experience",
+    "education",
+    "strengths",
+    "gaps",
+    "skill_evidence"
+  ],
+  "properties": {
+    "candidate_name": {
+      "type": ["string", "null"],
+      "description": "Candidate's name exactly as stated in the resume; null if unavailable."
+    },
+    "skills": {
+      "type": "array",
+      "items": {"type": "string"},
+      "uniqueItems": true
+    },
+    "years_of_experience": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "description": "Explicitly stated total professional experience, in years; null if it cannot be reliably determined."
+    },
+    "education": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Qualifications and institutions as stated; do not infer missing dates or institutions."
+    },
+    "strengths": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Evidence-based strengths explicitly supported by resume content."
+    },
+    "gaps": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Only explicit missing or unclear information relevant to the requested extraction; do not infer personal weaknesses."
+    },
+    "skill_evidence": {
+      "type": "array",
+      "description": "Bonus field: one verbatim supporting quote per extracted skill where evidence exists.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["skill", "evidence"],
+        "properties": {
+          "skill": {"type": "string"},
+          "evidence": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}
